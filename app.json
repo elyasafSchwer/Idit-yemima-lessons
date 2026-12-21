@@ -25,7 +25,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#8E4162"
+        "backgroundColor": "#FFFBF2"
       },
       "versionCode": 3
     },

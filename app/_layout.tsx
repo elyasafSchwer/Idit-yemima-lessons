@@ -46,6 +46,9 @@ if (Platform.OS === 'web') {
     style.textContent = `
       html[dir="rtl"] [style*="direction: ltr"] { direction: rtl !important; }
       html[dir="rtl"] .r-textAlign-fdjqy7, html[dir="rtl"] .r-fdjqy7 { text-align: right; }
+      /* Paper writes text-align: left inline on its inputs, so placeholders and
+         typed Hebrew start at the left edge, "?" and brackets reversed. */
+      html[dir="rtl"] input, html[dir="rtl"] textarea { text-align: right !important; direction: rtl; }
     `;
     document.head.appendChild(style);
   }

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Image, Linking, StyleSheet, View } from 'react-native';
+import { Image, Linking, Text as NativeText, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text } from 'react-native-paper';
 import Field from '@/components/Field';
 import { Divider, PAGE_WIDTH } from '@/components/Decor';
@@ -36,7 +36,7 @@ const LEARNED = [
   'למדתי להיפרד ממה שכבר לא שייך ולהתחבר באהבה, שמחה וסקרנות למה שהמציאות מזמנת היום עם כל השינויים.',
   'למדתי להאמין בעצמי ולהיות אוטנטית עם פחות מחשבה והתייחסות למה יגידו.',
   'למדתי שאין לי צורך להשוות ביני לבין אחרים. ואני אני במיטבי, כמו שאני.',
-  'למדתי שנבראתי בצלם, ואני ראויה לכבוד, לחמלה ולאהבה – כמו שאני, ואין לי צורך לחקות התנהגויות והישגים אחרים.״',
+  'למדתי שנבראתי בצלם, ואני ראויה לכבוד, לחמלה ולאהבה – כמו שאני, ואין לי צורך לחקות התנהגויות והישגים אחרים.',
 ];
 
 const openWhatsApp = (text: string) =>
@@ -85,10 +85,15 @@ export default function Landing({ wide = false }: { wide?: boolean }) {
       <View style={wide ? styles.quoteBand : styles.inner}>
         <View style={wide ? [styles.inner, styles.quoteInner] : styles.quote} accessibilityRole="summary">
           <Text style={styles.quoteLead}>״למדתי מימימה וממך המון{'\n'}ובעיקר</Text>
-          {LEARNED.map((line) => (
+          {LEARNED.map((line, i) => (
             <View key={line} style={styles.quoteItem}>
               <View style={styles.bullet} />
-              <Text variant="bodyLarge" style={styles.quoteText}>{line}</Text>
+              <Text variant="bodyLarge" style={styles.quoteText}>
+                {line}
+                {/* The closing mark matches the opening one in the lead line.
+                    A plain RN Text, since a nested Paper Text drops its size. */}
+                {i === LEARNED.length - 1 && <NativeText style={styles.quoteMark}>״</NativeText>}
+              </Text>
             </View>
           ))}
           <Text variant="bodyMedium" style={styles.quoteBy}>— לומדת</Text>
@@ -261,6 +266,7 @@ const styles = StyleSheet.create({
     width: 6, height: 6, marginTop: 11, backgroundColor: colors.accent, transform: [{ rotate: '45deg' }],
   },
   quoteText: { flex: 1, color: colors.text, lineHeight: 28 },
+  quoteMark: { fontFamily: fonts.heading, fontSize: 24, color: colors.primaryDark },
   quoteBy: { color: colors.textSecondary, marginTop: 10 },
   contactLines: { gap: 6, marginBottom: 8 },
   link: { color: colors.primary, textDecorationLine: 'underline' },
