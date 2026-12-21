@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter, Redirect, useLocalSearchParams } from 'expo-router';
 import {
-  Appbar, Card, Text, Button, ActivityIndicator, Snackbar, Divider, Dialog, Portal,
+  Appbar, Card, Text, Button, ActivityIndicator, Snackbar, Divider, Dialog, Portal, HelperText,
 } from 'react-native-paper';
 import { supabase } from '@/lib/supabase';
 import Tabs from '@/components/Tabs';
 import { formatHebrewDate } from '@/lib/hebrewDate';
 import Toggle from '@/components/Toggle';
+import Field from '@/components/Field';
 import { goBack } from '@/lib/navigation';
 import BackAction from '@/components/BackAction';
 import { useAuth } from '@/context/auth';
@@ -21,6 +22,7 @@ type Lesson = {
   id: string;
   lesson_number: number | null;
   title: string;
+  description: string | null;
   lesson_date: string | null;
   is_free: boolean;
   status: string;
@@ -61,11 +63,16 @@ export default function ManageLessons() {
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Lesson | null>(null);
+  const [editTarget, setEditTarget] = useState<Lesson | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('lessons')
-      .select('id, lesson_number, title, lesson_date, is_free, status, category, '
+      .select('id, lesson_number, title, description, lesson_date, is_free, status, category, '
         + 'tracks(status, duration_seconds), ingest_jobs(id, status, error, created_at)')
       .order('lesson_number', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
@@ -131,6 +138,28 @@ export default function ManageLessons() {
     load();
   };
 
+  const startEdit = (lesson: Lesson) => {
+    setEditTitle(lesson.title);
+    setEditDescription(lesson.description ?? '');
+    setEditError(null);
+    setEditTarget(lesson);
+  };
+
+  const saveEdit = async () => {
+    if (!editTarget) return;
+    if (!editTitle.trim()) { setEditError('צריך כותרת'); return; }
+    setSaving(true);
+    const { error } = await supabase.from('lessons').update({
+      title: editTitle.trim(),
+      description: editDescription.trim() || null,
+    }).eq('id', editTarget.id);
+    setSaving(false);
+    if (error) { setEditError('השמירה נכשלה'); return; }
+    setEditTarget(null);
+    setToast('השינויים נשמרו');
+    load();
+  };
+
   const item = CATEGORY_ITEM[category];
 
   return (
@@ -174,6 +203,9 @@ export default function ManageLessons() {
                   titleNumberOfLines={2}
                   subtitle={lesson.lesson_date ? formatHebrewDate(lesson.lesson_date) : undefined}
                 />
+                {lesson.description ? (
+                  <Text style={[styles.muted, styles.description]} numberOfLines={3}>{lesson.description}</Text>
+                ) : null}
                 <Divider />
                 <Card.Content style={styles.body}>
                   <View style={styles.row}>
@@ -241,6 +273,12 @@ export default function ManageLessons() {
                   </View>
                   <View style={[styles.row, styles.deleteRow]}>
                     <Button
+                      mode="text" icon="pencil-outline" compact
+                      disabled={disabled} onPress={() => startEdit(lesson)}
+                    >
+                      עריכת כותרת ותיאור
+                    </Button>
+                    <Button
                       mode="text" icon="delete-outline" compact textColor={colors.error}
                       disabled={disabled} onPress={() => setDeleteTarget(lesson)}
                     >
@@ -259,6 +297,22 @@ export default function ManageLessons() {
       </Snackbar>
 
       <Portal>
+        <Dialog visible={!!editTarget} onDismiss={() => !saving && setEditTarget(null)}>
+          <Dialog.Title>עריכת {editTarget ? CATEGORY_ITEM[editTarget.category] : ''}</Dialog.Title>
+          <Dialog.Content style={styles.editFields}>
+            <Field mode="outlined" label="כותרת" value={editTitle} onChangeText={setEditTitle} />
+            <Field
+              mode="outlined" label="תיאור קצר" value={editDescription} onChangeText={setEditDescription}
+              multiline numberOfLines={4}
+            />
+            {editError && <HelperText type="error" visible>{editError}</HelperText>}
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setEditTarget(null)} disabled={saving}>ביטול</Button>
+            <Button onPress={saveEdit} loading={saving} disabled={saving}>שמירה</Button>
+          </Dialog.Actions>
+        </Dialog>
+
         <Dialog visible={!!deleteTarget} onDismiss={() => setDeleteTarget(null)}>
           <Dialog.Title>מחיקת {deleteTarget ? CATEGORY_ITEM[deleteTarget.category] : ''}</Dialog.Title>
           <Dialog.Content>
@@ -312,6 +366,8 @@ const styles = StyleSheet.create({
   muted: { color: colors.textSecondary },
   failed: { color: colors.error },
   deleteRow: { justifyContent: 'flex-start', minHeight: 0, marginTop: 4 },
+  description: { paddingHorizontal: 16, paddingBottom: 12, lineHeight: 22 },
+  editFields: { gap: 12 },
   empty: { textAlign: 'center', marginTop: 48, color: colors.textSecondary },
 
   loader: { marginTop: 64 },
