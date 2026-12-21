@@ -40,10 +40,12 @@ if (Platform.OS === 'web') {
     // Text an inline `direction: ltr` and `text-align: left` (the rnw atomic
     // class below). Hebrew then hugs the left edge and punctuation lands on
     // the wrong side. Undo both on web; native is flipped by the OS.
+    // rnw names the class r-textAlign-fdjqy7 in development but only r-fdjqy7
+    // in a production build, so both forms are listed.
     const style = document.createElement('style');
     style.textContent = `
       html[dir="rtl"] [style*="direction: ltr"] { direction: rtl !important; }
-      html[dir="rtl"] .r-textAlign-fdjqy7 { text-align: right; }
+      html[dir="rtl"] .r-textAlign-fdjqy7, html[dir="rtl"] .r-fdjqy7 { text-align: right; }
     `;
     document.head.appendChild(style);
   }

@@ -44,8 +44,8 @@ export default function SignIn() {
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={[styles.hero, wide && styles.heroWide]}>
           <Branches width={wide ? '52%' : '100%'} style={styles.branches} />
-          <View style={wide && styles.heroRow}>
-            <View style={wide && styles.heroText}>
+          <View>
+            <View>
               <Divider />
               <Text variant="labelMedium" style={styles.eyebrow}>דרך ימימה · חשיבה הכרתית</Text>
               <View accessibilityRole="header">
@@ -125,9 +125,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center' },
   hero: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: 24, paddingTop: 8 },
   heroWide: { paddingHorizontal: 40, paddingBottom: 56 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 72, marginTop: 8 },
-  heroText: { flex: 1 },
-  heroForm: { width: 420 },
+  heroForm: { width: 440, alignSelf: 'center' },
   branches: { marginBottom: 4 },
   eyebrow: { textAlign: 'center', color: colors.accent, letterSpacing: 2, marginTop: 14, marginBottom: 10 },
   title: {
@@ -140,7 +138,7 @@ const styles = StyleSheet.create({
     textAlign: 'center', color: colors.textSecondary,
     marginTop: 14, marginBottom: 28, marginHorizontal: 8,
   },
-  subtitleWide: { fontSize: 19, lineHeight: 30, marginBottom: 0 },
+  subtitleWide: { fontSize: 19, lineHeight: 30, marginBottom: 36 },
   card: {
     borderRadius: 14, padding: 20, backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.outline,
