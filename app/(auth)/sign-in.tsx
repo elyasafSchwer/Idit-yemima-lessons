@@ -7,6 +7,7 @@ import { Text, TextInput, Button, Surface, HelperText } from 'react-native-paper
 import { useAuth } from '@/context/auth';
 import Field from '@/components/Field';
 import { Branches, Divider } from '@/components/Decor';
+import Landing from '@/components/Landing';
 import { colors, fonts, TEACHER_NAME } from '@/lib/theme';
 
 export default function SignIn() {
@@ -101,6 +102,10 @@ export default function SignIn() {
             <Button mode="text" compact>הרשמה</Button>
           </Link>
         </View>
+
+        {/* The store build stays a plain sign-in: the workshop sign-up and
+            contact forms belong to the website. */}
+        {Platform.OS === 'web' && <Landing />}
       </ScrollView>
     </KeyboardAvoidingView>
   );
