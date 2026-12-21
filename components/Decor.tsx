@@ -1,5 +1,13 @@
-import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Platform, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { colors } from '@/lib/theme';
+
+// The public web pages switch to side-by-side layouts on a desktop-width window.
+export const PAGE_WIDTH = 1120;
+
+export function useWideLayout() {
+  const { width } = useWindowDimensions();
+  return Platform.OS === 'web' && width >= 900;
+}
 
 // The watercolour branches from Idit's site. The PNG has an opaque cream
 // background, which colors.background matches exactly; a blend mode does not

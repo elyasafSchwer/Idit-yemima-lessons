@@ -117,9 +117,11 @@ function RootNavigator() {
 
   return (
     // On a wide browser window every screen would stretch edge to edge, so the
-    // web build keeps one phone-like column in the middle. Native is unaffected.
+    // web build keeps one phone-like column in the middle. The signed-out pages
+    // are the public website and lay themselves out across the full width.
+    // Native is unaffected.
     <View style={styles.page}>
-      <View style={styles.column}>
+      <View style={[styles.column, !session && styles.fullWidth]}>
         {/* BOTH groups must be guarded. Guarding only (auth) leaves (app) mounted
             for everyone, so a signed-out visitor lands on the catalogue and sits
             on a spinner while RLS refuses the query. */}
@@ -151,4 +153,5 @@ const styles = StyleSheet.create({
       backgroundColor: colors.background, overflow: 'hidden',
     }
     : { flex: 1, backgroundColor: colors.background },
+  fullWidth: { maxWidth: '100%' },
 });

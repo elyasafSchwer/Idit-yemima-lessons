@@ -2,13 +2,15 @@ import { useState, type ReactNode } from 'react';
 import { Image, Linking, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text } from 'react-native-paper';
 import Field from '@/components/Field';
-import { Divider } from '@/components/Decor';
+import { Divider, PAGE_WIDTH } from '@/components/Decor';
 import { colors, fonts, TEACHER_NAME, WHATSAPP_URL } from '@/lib/theme';
 
 // The public sections of Idit's site (yemima-conscious-path), shown under the
 // sign-in card on web. The texts are hers, copied as they appear there.
 // Forms have no backend: like her site's contact form, they open WhatsApp
 // with the message filled in.
+// On a desktop-width window (`wide`) each section is a full-width band and its
+// content sits side by side; narrower windows stack everything in one column.
 
 const PHONE = '052-7710084';
 const EMAIL = 'iditbracha@gmail.com';
@@ -40,72 +42,90 @@ const LEARNED = [
 const openWhatsApp = (text: string) =>
   Linking.openURL(`${WHATSAPP_URL}?text=${encodeURIComponent(text)}`);
 
-export default function Landing() {
+export default function Landing({ wide = false }: { wide?: boolean }) {
+  const row = wide && styles.row;
   return (
     <View style={styles.wrap}>
-      <Section eyebrow="אודות עידית" title="נעים להכיר">
-        {/* An arch, as on her site. */}
-        <Image source={require('../assets/portrait.jpg')} style={styles.portrait}
-          accessibilityLabel={`${TEACHER_NAME}, מנחת סדנאות ימימה וחשיבה הכרתית`} />
-        <Text variant="bodyLarge" style={styles.para}>
-          אני עידית שילה, מנחת סדנאות בדרך ימימה ומלמדת חשיבה הכרתית.
-        </Text>
-        <Text variant="bodyLarge" style={styles.para}>
-          זכיתי ללמוד אצל ימימה ע&quot;ה בשנתה האחרונה. זה היה לימוד ששינה את חיי – נגע במקומות הכי
-          פנימיים והכי כואבים, אבל תמיד נתן שמיים, אוויר ותקווה. מאז, כבר כמעט שלשים שנה, אני לומדת,
-          חיה ומלמדת את הדרך הזו.
-        </Text>
-        <Text variant="bodyLarge" style={styles.para}>
-          בשנים שעברו מאז, התפתחתי גם בעולמות הטיפול – הייעוץ החינוכי, הטיפול הזוגי, הקונסטלציה
-          המשפחתית ופרחי באך. כל אלה התחברו אצלי לתוך הלימוד של ימימה, ועזרו לי לתת שפה, מושגים וכלים
-          מעשיים לשפה של ימימה.
-        </Text>
+      <Section eyebrow="אודות עידית" title="נעים להכיר" wide={wide}>
+        <View style={row}>
+          {/* An arch, as on her site. */}
+          <Image source={require('../assets/portrait.jpg')} style={[styles.portrait, wide && styles.portraitWide]}
+            accessibilityLabel={`${TEACHER_NAME}, מנחת סדנאות ימימה וחשיבה הכרתית`} />
+          <View style={wide && styles.aboutText}>
+            <Text variant="bodyLarge" style={styles.para}>
+              אני עידית שילה, מנחת סדנאות בדרך ימימה ומלמדת חשיבה הכרתית.
+            </Text>
+            <Text variant="bodyLarge" style={styles.para}>
+              זכיתי ללמוד אצל ימימה ע&quot;ה בשנתה האחרונה. זה היה לימוד ששינה את חיי – נגע במקומות הכי
+              פנימיים והכי כואבים, אבל תמיד נתן שמיים, אוויר ותקווה. מאז, כבר כמעט שלשים שנה, אני לומדת,
+              חיה ומלמדת את הדרך הזו.
+            </Text>
+            <Text variant="bodyLarge" style={styles.para}>
+              בשנים שעברו מאז, התפתחתי גם בעולמות הטיפול – הייעוץ החינוכי, הטיפול הזוגי, הקונסטלציה
+              המשפחתית ופרחי באך. כל אלה התחברו אצלי לתוך הלימוד של ימימה, ועזרו לי לתת שפה, מושגים וכלים
+              מעשיים לשפה של ימימה.
+            </Text>
+          </View>
+        </View>
       </Section>
 
-      <Section eyebrow="דרכי הלימוד" title="סדנאות ושיעורים">
-        {WORKSHOPS.map((w, i) => (
-          <View key={w.title} style={styles.card}>
-            <Text style={styles.cardNumber}>{String(i + 1).padStart(2, '0')}</Text>
-            <Text style={styles.cardTitle}>{w.title}</Text>
-            <Text variant="bodyLarge" style={styles.cardBody}>{w.body}</Text>
-          </View>
-        ))}
+      <Section eyebrow="דרכי הלימוד" title="סדנאות ושיעורים" wide={wide}>
+        <View style={[row, wide && styles.cardsRow]}>
+          {WORKSHOPS.map((w, i) => (
+            <View key={w.title} style={[styles.card, wide && styles.cardWide]}>
+              <Text style={styles.cardNumber}>{String(i + 1).padStart(2, '0')}</Text>
+              <Text style={styles.cardTitle}>{w.title}</Text>
+              <Text variant="bodyLarge" style={styles.cardBody}>{w.body}</Text>
+            </View>
+          ))}
+        </View>
       </Section>
 
-      <View style={styles.quote} accessibilityRole="summary">
-        <Text style={styles.quoteLead}>״למדתי מימימה וממך המון{'\n'}ובעיקר</Text>
-        {LEARNED.map((line) => (
-          <View key={line} style={styles.quoteItem}>
-            <View style={styles.bullet} />
-            <Text variant="bodyLarge" style={styles.quoteText}>{line}</Text>
-          </View>
-        ))}
-        <Text variant="bodyMedium" style={styles.quoteBy}>— לומדת</Text>
+      {/* Full-bleed band on desktop, a rounded box inside the column on a phone. */}
+      <View style={wide ? styles.quoteBand : styles.inner}>
+        <View style={wide ? [styles.inner, styles.quoteInner] : styles.quote} accessibilityRole="summary">
+          <Text style={styles.quoteLead}>״למדתי מימימה וממך המון{'\n'}ובעיקר</Text>
+          {LEARNED.map((line) => (
+            <View key={line} style={styles.quoteItem}>
+              <View style={styles.bullet} />
+              <Text variant="bodyLarge" style={styles.quoteText}>{line}</Text>
+            </View>
+          ))}
+          <Text variant="bodyMedium" style={styles.quoteBy}>— לומדת</Text>
+        </View>
       </View>
 
-      <Section eyebrow="להישאר מעודכנות" title="הסדנה הבאה">
-        <Text variant="bodyLarge" style={styles.para}>
-          כרגע אין סדנה פעילה. השאירי את הפרטים שלך ואעדכן אותך ברגע שההרשמה לסדנה הבאה תיפתח.
-        </Text>
-        <Text variant="bodyLarge" style={styles.para}>הסדנאות מתקיימות בזום, בשומרון ובמרכז.</Text>
-        <NotifyForm />
+      <Section eyebrow="להישאר מעודכנות" title="הסדנה הבאה" wide={wide}>
+        <View style={row}>
+          <View style={wide && styles.column}>
+            <Text variant="bodyLarge" style={styles.para}>
+              כרגע אין סדנה פעילה. השאירי את הפרטים שלך ואעדכן אותך ברגע שההרשמה לסדנה הבאה תיפתח.
+            </Text>
+            <Text variant="bodyLarge" style={styles.para}>הסדנאות מתקיימות בזום, בשומרון ובמרכז.</Text>
+          </View>
+          <View style={wide && styles.column}><NotifyForm /></View>
+        </View>
       </Section>
 
-      <Section eyebrow="אני כאן לשאלות ולשיחה" title="בואי נדבר">
-        <Text variant="bodyLarge" style={styles.para}>
-          רוצה לארגן סדנה בקבוצה שלך או לשאול שאלה? מוזמנת ליצור קשר. הסדנאות מתקיימות בזום, בשומרון ובמרכז.
-        </Text>
-        <View style={styles.contactLines}>
-          <Text variant="bodyLarge">
-            טלפון:{' '}
-            <Text style={styles.link} onPress={() => Linking.openURL(`tel:${PHONE.replace(/-/g, '')}`)}>{PHONE}</Text>
-          </Text>
-          <Text variant="bodyLarge">
-            מייל:{' '}
-            <Text style={styles.link} onPress={() => Linking.openURL(`mailto:${EMAIL}`)}>{EMAIL}</Text>
-          </Text>
+      <Section eyebrow="אני כאן לשאלות ולשיחה" title="בואי נדבר" wide={wide}>
+        <View style={row}>
+          <View style={wide && styles.column}>
+            <Text variant="bodyLarge" style={styles.para}>
+              רוצה לארגן סדנה בקבוצה שלך או לשאול שאלה? מוזמנת ליצור קשר. הסדנאות מתקיימות בזום, בשומרון ובמרכז.
+            </Text>
+            <View style={styles.contactLines}>
+              <Text variant="bodyLarge">
+                טלפון:{' '}
+                <Text style={styles.link} onPress={() => Linking.openURL(`tel:${PHONE.replace(/-/g, '')}`)}>{PHONE}</Text>
+              </Text>
+              <Text variant="bodyLarge">
+                מייל:{' '}
+                <Text style={styles.link} onPress={() => Linking.openURL(`mailto:${EMAIL}`)}>{EMAIL}</Text>
+              </Text>
+            </View>
+          </View>
+          <View style={wide && styles.column}><ContactForm /></View>
         </View>
-        <ContactForm />
       </Section>
 
       <View style={styles.footer}>
@@ -116,13 +136,17 @@ export default function Landing() {
   );
 }
 
-function Section({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
+function Section({ eyebrow, title, wide, children }: {
+  eyebrow: string; title: string; wide: boolean; children: ReactNode;
+}) {
   return (
-    <View style={styles.section}>
-      <Text variant="labelMedium" style={styles.eyebrow}>{eyebrow}</Text>
-      <Text style={styles.heading} accessibilityRole="header">{title}</Text>
-      <Divider style={styles.divider} />
-      {children}
+    <View style={[styles.section, wide && styles.sectionWide]}>
+      <View style={styles.inner}>
+        <Text variant="labelMedium" style={styles.eyebrow}>{eyebrow}</Text>
+        <Text style={[styles.heading, wide && styles.headingWide]} accessibilityRole="header">{title}</Text>
+        <Divider style={[styles.divider, wide && styles.dividerWide]} />
+        {children}
+      </View>
     </View>
   );
 }
@@ -191,26 +215,37 @@ function ContactForm() {
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 56 },
+  // Centres a section's content; the band around it spans the window.
+  inner: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', paddingHorizontal: 24 },
   section: {
     paddingVertical: 48,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outline,
   },
+  sectionWide: { paddingVertical: 80 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 56 },
+  column: { flex: 1 },
   eyebrow: { textAlign: 'center', color: colors.accent, letterSpacing: 2 },
   heading: {
     fontFamily: fonts.heading, fontSize: 34, lineHeight: 44,
     textAlign: 'center', color: colors.primary, marginTop: 6,
   },
+  headingWide: { fontSize: 42, lineHeight: 54 },
   divider: { marginTop: 14, marginBottom: 24 },
+  dividerWide: { marginBottom: 48 },
   para: { color: colors.textSecondary, marginBottom: 14, lineHeight: 28 },
   portrait: {
     width: 240, height: 320, alignSelf: 'center', marginBottom: 28,
     borderTopLeftRadius: 120, borderTopRightRadius: 120,
     borderWidth: 6, borderColor: colors.surface,
   },
+  portraitWide: { width: 300, height: 400, borderTopLeftRadius: 150, borderTopRightRadius: 150, marginBottom: 0 },
+  aboutText: { flex: 1, maxWidth: 640, paddingTop: 24 },
   card: {
     backgroundColor: colors.surface, borderRadius: 10, padding: 24, marginBottom: 14,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.outline,
   },
+  cardsRow: { gap: 20, alignItems: 'stretch' },
+  cardWide: { flex: 1, marginBottom: 0, padding: 32 },
   cardNumber: { fontFamily: fonts.heading, fontSize: 34, lineHeight: 40, color: colors.accent, opacity: 0.55 },
   cardTitle: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 32, color: colors.primary, marginTop: 6 },
   cardBody: { color: colors.textSecondary, marginTop: 8, lineHeight: 28 },
@@ -218,6 +253,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft, borderRadius: 10,
     paddingVertical: 36, paddingHorizontal: 28, marginVertical: 8,
   },
+  quoteBand: { backgroundColor: colors.primarySoft, paddingVertical: 72 },
+  quoteInner: { maxWidth: 820 },
   quoteLead: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 34, color: colors.primaryDark, marginBottom: 16 },
   quoteItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 10 },
   bullet: {

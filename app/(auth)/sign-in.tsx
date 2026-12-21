@@ -6,7 +6,7 @@ import { Link } from 'expo-router';
 import { Text, TextInput, Button, Surface, HelperText } from 'react-native-paper';
 import { useAuth } from '@/context/auth';
 import Field from '@/components/Field';
-import { Branches, Divider } from '@/components/Decor';
+import { Branches, Divider, PAGE_WIDTH, useWideLayout } from '@/components/Decor';
 import Landing from '@/components/Landing';
 import { colors, fonts, TEACHER_NAME } from '@/lib/theme';
 
@@ -18,6 +18,7 @@ export default function SignIn() {
   const passwordRef = useRef<NativeTextInput>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const wide = useWideLayout();
 
   const submit = async () => {
     if (!username.trim() || !password) {
@@ -40,72 +41,80 @@ export default function SignIn() {
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-        <Branches style={styles.branches} />
-        <Divider />
-        <Text variant="labelMedium" style={styles.eyebrow}>דרך ימימה · חשיבה הכרתית</Text>
-        <View accessibilityRole="header">
-          <Text style={styles.title}>כל חלקיק נושא אור</Text>
-          <Text style={[styles.title, styles.titleAccent]}>שיאיר בתוכך</Text>
-        </View>
-        <Text variant="bodyLarge" style={styles.subtitle}>
-          השיעורים של {TEACHER_NAME} בדרך הרבנית ימימה אביטל, להקשבה בכל זמן שנוח לך.
-        </Text>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={[styles.hero, wide && styles.heroWide]}>
+          <Branches width={wide ? '52%' : '100%'} style={styles.branches} />
+          <View style={wide && styles.heroRow}>
+            <View style={wide && styles.heroText}>
+              <Divider />
+              <Text variant="labelMedium" style={styles.eyebrow}>דרך ימימה · חשיבה הכרתית</Text>
+              <View accessibilityRole="header">
+                <Text style={[styles.title, wide && styles.titleWide]}>כל חלקיק נושא אור</Text>
+                <Text style={[styles.title, wide && styles.titleWide, styles.titleAccent]}>שיאיר בתוכך</Text>
+              </View>
+              <Text variant="bodyLarge" style={[styles.subtitle, wide && styles.subtitleWide]}>
+                השיעורים של {TEACHER_NAME} בדרך הרבנית ימימה אביטל, להקשבה בכל זמן שנוח לך.
+              </Text>
+            </View>
 
-        <Surface style={styles.card} elevation={0}>
-          <Field
-            mode="outlined"
-            label="שם משתמש"
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="next"
-            onSubmitEditing={() => passwordRef.current?.focus()}
-            style={styles.input}
-          />
-          <Field
-            ref={passwordRef}
-            mode="outlined"
-            label="סיסמה"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            returnKeyType="go"
-            onSubmitEditing={submit}
-            right={
-              <TextInput.Icon
-                icon={showPassword ? 'eye-off' : 'eye'}
-                onPress={() => setShowPassword((v) => !v)}
-              />
-            }
-            style={styles.input}
-          />
+            <View style={wide && styles.heroForm}>
+              <Surface style={styles.card} elevation={0}>
+                <Field
+                  mode="outlined"
+                  label="שם משתמש"
+                  value={username}
+                  onChangeText={setUsername}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  style={styles.input}
+                />
+                <Field
+                  ref={passwordRef}
+                  mode="outlined"
+                  label="סיסמה"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  returnKeyType="go"
+                  onSubmitEditing={submit}
+                  right={
+                    <TextInput.Icon
+                      icon={showPassword ? 'eye-off' : 'eye'}
+                      onPress={() => setShowPassword((v) => !v)}
+                    />
+                  }
+                  style={styles.input}
+                />
 
-          {error && <HelperText type="error" visible>{error}</HelperText>}
+                {error && <HelperText type="error" visible>{error}</HelperText>}
 
-          <Button
-            mode="contained"
-            onPress={submit}
-            loading={busy}
-            disabled={busy}
-            style={styles.button}
-          >
-            כניסה
-          </Button>
-        </Surface>
+                <Button
+                  mode="contained"
+                  onPress={submit}
+                  loading={busy}
+                  disabled={busy}
+                  style={styles.button}
+                >
+                  כניסה
+                </Button>
+              </Surface>
 
-        <View style={styles.footer}>
-          <Text variant="bodyMedium">עדיין אין לך חשבון?</Text>
-          <Link href="/(auth)/sign-up" asChild>
-            <Button mode="text" compact>הרשמה</Button>
-          </Link>
+              <View style={styles.footer}>
+                <Text variant="bodyMedium">עדיין אין לך חשבון?</Text>
+                <Link href="/(auth)/sign-up" asChild>
+                  <Button mode="text" compact>הרשמה</Button>
+                </Link>
+              </View>
+            </View>
+          </View>
         </View>
 
         {/* The store build stays a plain sign-in: the workshop sign-up and
             contact forms belong to the website. */}
-        {Platform.OS === 'web' && <Landing />}
+        {Platform.OS === 'web' && <Landing wide={wide} />}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -113,18 +122,25 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  wrap: { flexGrow: 1, justifyContent: 'center', padding: 24, paddingTop: 8 },
+  scroll: { flexGrow: 1, justifyContent: 'center' },
+  hero: { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', padding: 24, paddingTop: 8 },
+  heroWide: { paddingHorizontal: 40, paddingBottom: 56 },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 72, marginTop: 8 },
+  heroText: { flex: 1 },
+  heroForm: { width: 420 },
   branches: { marginBottom: 4 },
   eyebrow: { textAlign: 'center', color: colors.accent, letterSpacing: 2, marginTop: 14, marginBottom: 10 },
   title: {
     fontFamily: fonts.heading, fontSize: 40, lineHeight: 50,
     textAlign: 'center', color: colors.primaryDark,
   },
+  titleWide: { fontSize: 56, lineHeight: 70 },
   titleAccent: { color: colors.primary, marginBottom: 2 },
   subtitle: {
     textAlign: 'center', color: colors.textSecondary,
     marginTop: 14, marginBottom: 28, marginHorizontal: 8,
   },
+  subtitleWide: { fontSize: 19, lineHeight: 30, marginBottom: 0 },
   card: {
     borderRadius: 14, padding: 20, backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.outline,
