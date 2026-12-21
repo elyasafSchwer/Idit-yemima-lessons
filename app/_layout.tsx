@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import { useEffect } from 'react';
-import { I18nManager, ImageBackground, Platform, StyleSheet, View } from 'react-native';
+import { I18nManager, Platform, StyleSheet, View } from 'react-native';
 import {
   Stack, SplashScreen, useRouter, useRootNavigationState, ThemeProvider, DefaultTheme,
 } from 'expo-router';
@@ -11,6 +11,7 @@ import { setAudioModeAsync } from 'expo-audio';
 import { AuthProvider, useAuth } from '@/context/auth';
 import { useFonts } from 'expo-font';
 import { Assistant_400Regular, Assistant_600SemiBold, Assistant_700Bold } from '@expo-google-fonts/assistant';
+import { FrankRuhlLibre_500Medium, FrankRuhlLibre_700Bold } from '@expo-google-fonts/frank-ruhl-libre';
 import { theme, colors } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -86,6 +87,7 @@ function RootNavigator() {
   // would flash the system font and then reflow every screen.
   const [fontsLoaded, fontError] = useFonts({
     Assistant_400Regular, Assistant_600SemiBold, Assistant_700Bold,
+    FrankRuhlLibre_500Medium, FrankRuhlLibre_700Bold,
   });
   const ready = !isLoading && !isProfileLoading && (fontsLoaded || !!fontError);
   const router = useRouter();
@@ -117,13 +119,7 @@ function RootNavigator() {
     // On a wide browser window every screen would stretch edge to edge, so the
     // web build keeps one phone-like column in the middle. Native is unaffected.
     <View style={styles.page}>
-      {/* Warm paper with a fine grey grain, tiled. Screens are transparent and
-          cards stay solid on top of it. */}
-      <ImageBackground
-        source={require('../assets/paper.png')}
-        resizeMode="repeat"
-        style={styles.column}
-      >
+      <View style={styles.column}>
         {/* BOTH groups must be guarded. Guarding only (auth) leaves (app) mounted
             for everyone, so a signed-out visitor lands on the catalogue and sits
             on a spinner while RLS refuses the query. */}
@@ -135,12 +131,12 @@ function RootNavigator() {
             <Stack.Screen name="(app)" />
           </Stack.Protected>
         </Stack>
-      </ImageBackground>
+      </View>
     </View>
   );
 }
 
-const WEB_COLUMN = 600;
+const WEB_COLUMN = 680;
 
 const NAV_THEME = {
   ...DefaultTheme,
@@ -148,7 +144,7 @@ const NAV_THEME = {
 };
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Platform.OS === 'web' ? '#EADCCD' : colors.background },
+  page: { flex: 1, backgroundColor: colors.background },
   column: Platform.OS === 'web'
     ? {
       flex: 1, width: '100%', maxWidth: WEB_COLUMN, alignSelf: 'center',

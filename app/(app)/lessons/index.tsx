@@ -7,6 +7,7 @@ import {
 import { useAuth } from '@/context/auth';
 import { supabase } from '@/lib/supabase';
 import Tabs from '@/components/Tabs';
+import { Branches, Divider } from '@/components/Decor';
 import { formatHebrewDate } from '@/lib/hebrewDate';
 import HeaderTitle from '@/components/HeaderTitle';
 import { CATEGORIES, CATEGORY_LABEL, type Category } from '@/lib/categories';
@@ -88,13 +89,6 @@ export default function Lessons() {
         </Surface>
       )}
 
-      <Tabs
-        style={styles.tabs}
-        value={category}
-        onValueChange={(v) => setCategory(v as Category)}
-        buttons={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
-      />
-
       {loading ? (
         <ActivityIndicator style={styles.loader} size="large" />
       ) : (
@@ -104,6 +98,25 @@ export default function Lessons() {
           keyExtractor={(l) => l.id}
           contentContainerStyle={styles.list}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          ListHeaderComponent={
+            <View>
+              <Branches width="72%" style={styles.branches} />
+              <View style={styles.intro}>
+                <Text variant="labelMedium" style={styles.eyebrow}>ללמוד בקצב שלך</Text>
+                <Text style={styles.heading} accessibilityRole="header">שיעורים להאזנה</Text>
+                <Divider style={styles.divider} />
+                <Text variant="bodyLarge" style={styles.introText}>
+                  שיעורים מוקלטים של עידית, להקשבה בכל זמן שנוח לך.
+                </Text>
+              </View>
+              <Tabs
+                style={styles.tabs}
+                value={category}
+                onValueChange={(v) => setCategory(v as Category)}
+                buttons={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
+              />
+            </View>
+          }
           ListEmptyComponent={
             <Text variant="bodyLarge" style={styles.empty}>
               {category === 'summary' ? 'עדיין אין סיכומים.' : 'עדיין אין שיעורים.'}
@@ -132,8 +145,8 @@ export default function Lessons() {
   );
 }
 
-// One lesson in the list. The number leads the row, large and in burgundy:
-// it is the one decorative element, so everything else in the row stays plain.
+// One lesson in the list, styled like the lesson cards on Idit's site: the
+// number in a thin circle, the title in the heading face.
 function LessonRow({ lesson, locked, onPress }: { lesson: Lesson; locked: boolean; onPress: () => void }) {
   return (
     <Pressable
@@ -141,10 +154,8 @@ function LessonRow({ lesson, locked, onPress }: { lesson: Lesson; locked: boolea
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
       accessibilityRole="button"
     >
-      <View style={styles.numeral}>
-        {lesson.lesson_number
-          ? <Text style={styles.numeralText}>{lesson.lesson_number}</Text>
-          : null}
+      <View style={lesson.lesson_number ? styles.numeral : styles.numeralSpace}>
+        {!!lesson.lesson_number && <Text style={styles.numeralText}>{lesson.lesson_number}</Text>}
       </View>
       <View style={styles.rowBody}>
         <Text style={styles.rowTitle} numberOfLines={2}>{lesson.title}</Text>
@@ -174,12 +185,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.outline,
   },
   accessText: { color: colors.primaryDark, textAlign: 'center' },
-  tabs: { marginHorizontal: 20, marginTop: 8 },
-  list: { paddingHorizontal: 16, paddingTop: 16, gap: 10, paddingBottom: 112 },
+  branches: { marginTop: 16 },
+  intro: { alignItems: 'center', paddingHorizontal: 12, marginBottom: 20 },
+  eyebrow: { color: colors.accent, letterSpacing: 2 },
+  heading: { fontFamily: fonts.heading, fontSize: 34, lineHeight: 44, color: colors.primary, marginTop: 6 },
+  divider: { marginTop: 14 },
+  introText: { color: colors.textSecondary, textAlign: 'center', marginTop: 12 },
+  tabs: { marginBottom: 6 },
+  list: { paddingHorizontal: 16, paddingTop: 4, gap: 12, paddingBottom: 112 },
   adminButton: { marginEnd: 4 },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
-    backgroundColor: colors.surface, borderRadius: 12,
+    backgroundColor: colors.surface, borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.outline,
     paddingVertical: 16, paddingHorizontal: 16,
     // One height for every row, with or without a description, so lessons and
@@ -188,12 +205,13 @@ const styles = StyleSheet.create({
   },
   rowPressed: { backgroundColor: colors.primarySoft },
   numeral: {
-    width: 48, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center',
-    borderEndWidth: StyleSheet.hairlineWidth, borderEndColor: colors.outline, paddingEnd: 12,
+    width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: colors.outline,
   },
-  numeralText: { fontFamily: fonts.headingBold, fontSize: 26, lineHeight: 32, color: colors.primary },
+  numeralSpace: { width: 42 },
+  numeralText: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 24, color: colors.primary },
   rowBody: { flex: 1, gap: 4 },
-  rowTitle: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 26, color: colors.text },
+  rowTitle: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 28, color: colors.primary },
   rowDescription: { color: colors.textSecondary },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 2 },
   rowDate: { color: colors.textSecondary },

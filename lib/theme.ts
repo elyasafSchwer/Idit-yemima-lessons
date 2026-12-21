@@ -1,31 +1,30 @@
 import { StyleSheet } from 'react-native';
 import { MD3LightTheme, configureFonts } from 'react-native-paper';
 
-// Design direction: calm and grown-up rather than stock Android. One family,
-// Assistant, throughout, with weight doing the work of hierarchy. Flat paper
-// surfaces with hairline rules instead of Material shadows and tinted bars,
-// on a lightly textured paper background; burgundy is kept for ink and accents.
-// Every screen reads from `colors` and `fonts` below, so the scheme is still a
-// one-file change.
+// Design direction: follows Idit's own site (yemima-conscious-path), so the
+// app and the site read as one brand. Warm cream paper, deep navy ink, a muted
+// watercolour blue for accents; Frank Ruhl Libre for headings, Assistant for
+// everything else. Every screen reads from `colors` and `fonts` below, so the
+// scheme stays a one-file change.
 
 export const colors = {
-  background: '#F7F1E9',   // page
-  surface: '#FFFDF9',      // cards, sheets
-  text: '#2B1D23',         // ink
-  textSecondary: '#76646C',
-  primary: '#8E4162',      // burgundy
-  primaryDark: '#5E2A40',
-  primarySoft: '#F3E6EA',  // selected states, quiet fills
-  accent: '#B07A4F',
-  outline: '#E4D6C9',      // hairlines and borders
-  locked: '#9A8B93',
+  background: '#FFFBF2',   // page; matches the branches artwork's own background
+  surface: '#FFFEFA',      // cards, sheets
+  text: '#172C45',         // ink
+  textSecondary: '#465A70',
+  primary: '#3C6185',      // watercolour blue
+  primaryDark: '#24425F',
+  primarySoft: '#E6EFF7',  // selected states, quiet fills
+  accent: '#7098B2',
+  outline: '#D3E0EA',      // hairlines and borders
+  locked: '#8A9AAA',
   error: '#B3362C',
 };
 
 // Loaded in app/_layout.tsx with useFonts; the keys are the family names.
 export const fonts = {
-  heading: 'Assistant_600SemiBold',
-  headingBold: 'Assistant_700Bold',
+  heading: 'FrankRuhlLibre_500Medium',
+  headingBold: 'FrankRuhlLibre_700Bold',
   sans: 'Assistant_400Regular',
   sansMedium: 'Assistant_600SemiBold',
 };
@@ -97,9 +96,9 @@ export const appbarStyle = {
   borderBottomColor: colors.outline,
 };
 
-// Shown in the catalogue header and on the lock screen. Temporary, like the
-// rest of the branding, until Idit picks a name.
+// Shown in the catalogue header and on the lock screen.
 export const APP_NAME = 'שיעורי עידית בתורת ימימה';
+export const TEACHER_NAME = 'עידית שילה';
 
 // Lessons are bought outside the app: Idit collects via Bit/Paybox on WhatsApp
 // and opens access from her own admin screens.

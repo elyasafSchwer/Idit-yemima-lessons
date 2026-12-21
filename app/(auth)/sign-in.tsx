@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, Image, type TextInput as NativeTextInput,
+  KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type TextInput as NativeTextInput,
 } from 'react-native';
 import { Link } from 'expo-router';
 import { Text, TextInput, Button, Surface, HelperText } from 'react-native-paper';
 import { useAuth } from '@/context/auth';
 import Field from '@/components/Field';
-import { colors } from '@/lib/theme';
+import { Branches, Divider } from '@/components/Decor';
+import { colors, fonts, TEACHER_NAME } from '@/lib/theme';
 
 export default function SignIn() {
   const { signIn } = useAuth();
@@ -39,10 +40,15 @@ export default function SignIn() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-        <Image source={require('../../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-        <Text variant="displaySmall" style={styles.title}>שיעורי עידית</Text>
+        <Branches style={styles.branches} />
+        <Divider />
+        <Text variant="labelMedium" style={styles.eyebrow}>דרך ימימה · חשיבה הכרתית</Text>
+        <View accessibilityRole="header">
+          <Text style={styles.title}>כל חלקיק נושא אור</Text>
+          <Text style={[styles.title, styles.titleAccent]}>שיאיר בתוכך</Text>
+        </View>
         <Text variant="bodyLarge" style={styles.subtitle}>
-          שיעורים בתורות הרבנית ימימה מזרחי
+          השיעורים של {TEACHER_NAME} בדרך הרבנית ימימה אביטל, להקשבה בכל זמן שנוח לך.
         </Text>
 
         <Surface style={styles.card} elevation={0}>
@@ -102,10 +108,18 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  wrap: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  logo: { width: 72, height: 72, borderRadius: 18, alignSelf: 'center', marginBottom: 16 },
-  title: { textAlign: 'center', color: colors.primaryDark },
-  subtitle: { textAlign: 'center', color: colors.textSecondary, marginTop: 6, marginBottom: 28 },
+  wrap: { flexGrow: 1, justifyContent: 'center', padding: 24, paddingTop: 8 },
+  branches: { marginBottom: 4 },
+  eyebrow: { textAlign: 'center', color: colors.accent, letterSpacing: 2, marginTop: 14, marginBottom: 10 },
+  title: {
+    fontFamily: fonts.heading, fontSize: 40, lineHeight: 50,
+    textAlign: 'center', color: colors.primaryDark,
+  },
+  titleAccent: { color: colors.primary, marginBottom: 2 },
+  subtitle: {
+    textAlign: 'center', color: colors.textSecondary,
+    marginTop: 14, marginBottom: 28, marginHorizontal: 8,
+  },
   card: {
     borderRadius: 14, padding: 20, backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.outline,
