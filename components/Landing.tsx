@@ -81,57 +81,64 @@ export default function Landing({ wide = false }: { wide?: boolean }) {
         </View>
       </Section>
 
-      {/* Full-bleed band on desktop, a rounded box inside the column on a phone. */}
-      <View style={wide ? styles.quoteBand : styles.inner}>
-        <View style={wide ? [styles.inner, styles.quoteInner] : styles.quote} accessibilityRole="summary">
-          <Text style={styles.quoteLead}>״למדתי מימימה וממך המון{'\n'}ובעיקר</Text>
-          {LEARNED.map((line, i) => (
-            <View key={line} style={styles.quoteItem}>
-              <View style={styles.bullet} />
-              <Text variant="bodyLarge" style={styles.quoteText}>
-                {line}
-                {/* The closing mark matches the opening one in the lead line.
-                    A plain RN Text, since a nested Paper Text drops its size. */}
-                {i === LEARNED.length - 1 && <NativeText style={styles.quoteMark}>״</NativeText>}
-              </Text>
-            </View>
-          ))}
-          <Text variant="bodyMedium" style={styles.quoteBy}>— לומדת</Text>
+      {/* Her site's order: the next workshop, the testimonial, then contact. */}
+      <View style={[styles.band, styles.registerBand, wide && styles.bandWide]}>
+        <View style={[styles.inner, wide && styles.splitRow, wide && styles.splitCenter]}>
+          <View style={wide && styles.column}>
+            <SectionHead eyebrow="להישאר מעודכנות" title="הסדנה הבאה" wide={wide} />
+            <Text style={styles.lead}>
+              כרגע אין סדנה פעילה. השאירי את הפרטים שלך ואעדכן אותך ברגע שההרשמה לסדנה הבאה תיפתח.
+            </Text>
+            <Text style={[styles.lead, styles.leadNext]}>הסדנאות מתקיימות בזום, בשומרון ובמרכז.</Text>
+          </View>
+          <View style={wide && styles.column}><NotifyForm wide={wide} /></View>
         </View>
       </View>
 
-      <Section eyebrow="להישאר מעודכנות" title="הסדנה הבאה" wide={wide}>
-        <View style={row}>
-          <View style={wide && styles.column}>
-            <Text variant="bodyLarge" style={styles.para}>
-              כרגע אין סדנה פעילה. השאירי את הפרטים שלך ואעדכן אותך ברגע שההרשמה לסדנה הבאה תיפתח.
-            </Text>
-            <Text variant="bodyLarge" style={styles.para}>הסדנאות מתקיימות בזום, בשומרון ובמרכז.</Text>
+      <View style={[styles.band, styles.quoteBand, wide && styles.bandWide]} accessibilityRole="summary">
+        <View style={[styles.inner, styles.quoteInner]}>
+          <Divider />
+          <Text style={[styles.quoteLead, wide && styles.quoteLeadWide]}>״למדתי מימימה וממך המון</Text>
+          <Text style={[styles.quoteSub, wide && styles.quoteSubWide]}>ובעיקר</Text>
+          <View style={[styles.quoteList, wide && styles.quoteListWide]}>
+            {LEARNED.map((line, i) => (
+              <View key={line} style={[styles.quoteItem, wide && styles.quoteItemWide]}>
+                <Text style={styles.quoteText}>
+                  {line}
+                  {/* The closing mark matches the opening one. A plain RN Text,
+                      since a nested Paper Text drops its size. */}
+                  {i === LEARNED.length - 1 && (
+                    <NativeText style={[styles.quoteMark, wide && styles.quoteMarkWide]}>״</NativeText>
+                  )}
+                </Text>
+              </View>
+            ))}
           </View>
-          <View style={wide && styles.column}><NotifyForm /></View>
+          <Text style={styles.quoteBy}>— לומדת</Text>
         </View>
-      </Section>
+      </View>
 
-      <Section eyebrow="אני כאן לשאלות ולשיחה" title="בואי נדבר" wide={wide}>
-        <View style={row}>
+      <View style={[styles.band, wide && styles.bandWide]}>
+        <View style={[styles.inner, wide && styles.splitRow]}>
           <View style={wide && styles.column}>
-            <Text variant="bodyLarge" style={styles.para}>
+            <SectionHead eyebrow="אני כאן לשאלות ולשיחה" title="בואי נדבר" wide={wide} />
+            <Text style={[styles.lead, styles.contactLead]}>
               רוצה לארגן סדנה בקבוצה שלך או לשאול שאלה? מוזמנת ליצור קשר. הסדנאות מתקיימות בזום, בשומרון ובמרכז.
             </Text>
             <View style={styles.contactLines}>
-              <Text variant="bodyLarge">
+              <Text style={styles.contactLine}>
                 טלפון:{' '}
                 <Text style={styles.link} onPress={() => Linking.openURL(`tel:${PHONE.replace(/-/g, '')}`)}>{PHONE}</Text>
               </Text>
-              <Text variant="bodyLarge">
+              <Text style={styles.contactLine}>
                 מייל:{' '}
                 <Text style={styles.link} onPress={() => Linking.openURL(`mailto:${EMAIL}`)}>{EMAIL}</Text>
               </Text>
             </View>
           </View>
-          <View style={wide && styles.column}><ContactForm /></View>
+          <View style={wide && styles.column}><ContactForm wide={wide} /></View>
         </View>
-      </Section>
+      </View>
 
       <View style={styles.footer}>
         <Text style={styles.footerName}>{TEACHER_NAME}</Text>
@@ -156,7 +163,17 @@ function Section({ eyebrow, title, wide, children }: {
   );
 }
 
-function NotifyForm() {
+function SectionHead({ eyebrow, title, wide }: { eyebrow: string; title: string; wide: boolean }) {
+  return (
+    <View>
+      <Text variant="labelMedium" style={[styles.eyebrow, styles.start]}>{eyebrow}</Text>
+      <Text style={[styles.heading, wide && styles.headingWide, styles.start]} accessibilityRole="header">{title}</Text>
+      <Divider style={styles.dividerStart} />
+    </View>
+  );
+}
+
+function NotifyForm({ wide }: { wide: boolean }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -177,18 +194,18 @@ function NotifyForm() {
   };
 
   return (
-    <View style={styles.form}>
+    <View style={[styles.form, wide && styles.formWide]}>
       <Text style={styles.formTitle}>להתעדכן כשתיפתח סדנה</Text>
-      <Field mode="outlined" placeholder="שם מלא" value={name} onChangeText={setName} maxLength={100} style={styles.input} />
-      <Field mode="outlined" placeholder="טלפון" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={30} style={styles.input} />
-      <Field mode="outlined" placeholder="מייל (לא חובה)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" maxLength={200} style={styles.input} />
+      <Field mode="outlined" placeholder="שם מלא" value={name} onChangeText={setName} maxLength={100} outlineStyle={styles.inputOutline} style={styles.input} />
+      <Field mode="outlined" placeholder="טלפון" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={30} outlineStyle={styles.inputOutline} style={styles.input} />
+      <Field mode="outlined" placeholder="מייל (לא חובה)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" maxLength={200} outlineStyle={styles.inputOutline} style={styles.input} />
       {error && <HelperText type="error" visible>{error}</HelperText>}
-      <Button mode="contained" onPress={submit} style={styles.formButton}>להירשם לעדכון</Button>
+      <Button mode="contained" onPress={submit} style={styles.formButton} contentStyle={styles.formButtonContent}>להירשם לעדכון</Button>
     </View>
   );
 }
 
-function ContactForm() {
+function ContactForm({ wide }: { wide: boolean }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
@@ -207,13 +224,13 @@ function ContactForm() {
   };
 
   return (
-    <View style={styles.form}>
+    <View style={[styles.form, wide && styles.formWide]}>
       <Text style={styles.formTitle}>השאירו הודעה</Text>
-      <Field mode="outlined" placeholder="שם" value={name} onChangeText={setName} style={styles.input} />
-      <Field mode="outlined" placeholder="טלפון" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.input} />
-      <Field mode="outlined" placeholder="במה אפשר לעזור?" value={message} onChangeText={setMessage} multiline numberOfLines={4} style={styles.input} />
+      <Field mode="outlined" placeholder="שם" value={name} onChangeText={setName} outlineStyle={styles.inputOutline} style={styles.input} />
+      <Field mode="outlined" placeholder="טלפון" value={phone} onChangeText={setPhone} keyboardType="phone-pad" outlineStyle={styles.inputOutline} style={styles.input} />
+      <Field mode="outlined" placeholder="במה אפשר לעזור?" value={message} onChangeText={setMessage} multiline numberOfLines={4} outlineStyle={styles.inputOutline} style={styles.input} />
       {error && <HelperText type="error" visible>{error}</HelperText>}
-      <Button mode="contained" icon="whatsapp" onPress={submit} style={styles.formButton}>שליחה בוואטסאפ</Button>
+      <Button mode="contained" icon="whatsapp" onPress={submit} style={styles.formButton} contentStyle={styles.formButtonContent}>שליחה בוואטסאפ</Button>
     </View>
   );
 }
@@ -254,33 +271,54 @@ const styles = StyleSheet.create({
   cardNumber: { fontFamily: fonts.heading, fontSize: 34, lineHeight: 40, color: colors.accent, opacity: 0.55 },
   cardTitle: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 32, color: colors.primary, marginTop: 6 },
   cardBody: { color: colors.textSecondary, marginTop: 8, lineHeight: 28 },
-  quote: {
-    backgroundColor: colors.primarySoft, borderRadius: 10,
-    paddingVertical: 36, paddingHorizontal: 28, marginVertical: 8,
-  },
-  quoteBand: { backgroundColor: colors.primarySoft, paddingVertical: 72 },
-  quoteInner: { maxWidth: 820 },
-  quoteLead: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 34, color: colors.primaryDark, marginBottom: 16 },
-  quoteItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 10 },
-  bullet: {
-    width: 6, height: 6, marginTop: 11, backgroundColor: colors.accent, transform: [{ rotate: '45deg' }],
-  },
-  quoteText: { flex: 1, color: colors.text, lineHeight: 28 },
-  quoteMark: { fontFamily: fonts.heading, fontSize: 24, color: colors.primaryDark },
-  quoteBy: { color: colors.textSecondary, marginTop: 10 },
-  contactLines: { gap: 6, marginBottom: 8 },
   link: { color: colors.primary, textDecorationLine: 'underline' },
-  form: {
-    backgroundColor: colors.surface, borderRadius: 10, padding: 20, marginTop: 12,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.outline,
-  },
-  formTitle: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 30, color: colors.primary, marginBottom: 12 },
-  input: { marginBottom: 10, backgroundColor: colors.surface },
-  formButton: { marginTop: 6, borderRadius: 10 },
   footer: {
     alignItems: 'center', paddingVertical: 32, gap: 4,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outline,
   },
   footerName: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 30, color: colors.primary },
   footerText: { color: colors.textSecondary },
+  start: { textAlign: 'right' },
+  dividerStart: { justifyContent: 'flex-start', marginTop: 22, marginBottom: 4 },
+  band: {
+    paddingVertical: 80,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outline,
+  },
+  bandWide: { paddingVertical: 112 },
+  registerBand: { backgroundColor: '#F9F5EC' },
+  splitRow: { flexDirection: 'row', gap: 80 },
+  splitCenter: { alignItems: 'center' },
+  lead: { fontSize: 18, lineHeight: 33, color: colors.textSecondary, marginTop: 24 },
+  leadNext: { marginTop: 16 },
+  contactLead: { maxWidth: 512 },
+  contactLines: { gap: 10, marginTop: 28 },
+  contactLine: { fontSize: 18, lineHeight: 28, color: colors.text },
+  quoteBand: { backgroundColor: '#F1F5F3', borderTopColor: '#D3DFE5', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#D3DFE5' },
+  quoteInner: { maxWidth: 1008, alignItems: 'center' },
+  quoteLead: {
+    fontFamily: fonts.heading, fontSize: 30, lineHeight: 40, color: colors.text,
+    textAlign: 'center', marginTop: 32,
+  },
+  quoteLeadWide: { fontSize: 36, lineHeight: 46 },
+  quoteSub: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 32, color: colors.primary, textAlign: 'center', marginTop: 16 },
+  quoteSubWide: { fontSize: 30, lineHeight: 38 },
+  quoteList: { width: '100%', marginTop: 48, gap: 32 },
+  quoteListWide: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 32 },
+  quoteItem: { borderTopWidth: 1, borderTopColor: '#C6D3D8', paddingTop: 20 },
+  quoteItemWide: { width: '47%' },
+  quoteText: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 30, color: colors.text, textAlign: 'right' },
+  quoteMark: { fontFamily: fonts.heading, fontSize: 30, lineHeight: 30, color: colors.text },
+  quoteMarkWide: { fontSize: 36 },
+  quoteBy: { fontSize: 16, color: colors.textSecondary, marginTop: 48, textAlign: 'center' },
+  form: {
+    backgroundColor: colors.surface, borderRadius: 14, padding: 24, marginTop: 40,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.outline,
+    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 },
+  },
+  formWide: { padding: 32, marginTop: 0 },
+  formTitle: { fontFamily: fonts.heading, fontSize: 24, lineHeight: 32, color: colors.primary, marginBottom: 24, textAlign: 'right' },
+  input: { marginBottom: 16, backgroundColor: colors.background },
+  inputOutline: { borderRadius: 10 },
+  formButton: { marginTop: 4, borderRadius: 6 },
+  formButtonContent: { height: 56 },
 });
