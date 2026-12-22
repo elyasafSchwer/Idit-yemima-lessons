@@ -103,3 +103,4 @@ export const TEACHER_NAME = 'עידית שילה';
 // Lessons are bought outside the app: Idit collects via Bit/Paybox on WhatsApp
 // and opens access from her own admin screens.
 export const WHATSAPP_URL = 'https://wa.me/972527710084';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.idityemimalessons.app';

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type TextInput as NativeTextInput,
+  KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, View, type TextInput as NativeTextInput,
 } from 'react-native';
 import { Link } from 'expo-router';
 import { Text, TextInput, Button, Surface, HelperText } from 'react-native-paper';
@@ -8,7 +8,7 @@ import { useAuth } from '@/context/auth';
 import Field from '@/components/Field';
 import { Branches, Divider, PAGE_WIDTH, useWideLayout } from '@/components/Decor';
 import Landing from '@/components/Landing';
-import { colors, fonts, TEACHER_NAME } from '@/lib/theme';
+import { colors, fonts, PLAY_STORE_URL, TEACHER_NAME } from '@/lib/theme';
 
 export default function SignIn() {
   const { signIn } = useAuth();
@@ -108,6 +108,16 @@ export default function SignIn() {
                   <Button mode="text" compact>הרשמה</Button>
                 </Link>
               </View>
+
+              {/* Web only: inside the Android app this would point at itself. */}
+              {Platform.OS === 'web' && (
+                <Button
+                  mode="outlined" icon="google-play" style={styles.store}
+                  onPress={() => Linking.openURL(PLAY_STORE_URL)}
+                >
+                  להורדת האפליקציה ב-Google Play
+                </Button>
+              )}
             </View>
           </View>
         </View>
@@ -146,4 +156,5 @@ const styles = StyleSheet.create({
   input: { marginBottom: 12, backgroundColor: colors.surface },
   button: { marginTop: 8, borderRadius: 10, paddingVertical: 4 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 20 },
+  store: { alignSelf: 'center', marginTop: 8, borderRadius: 6, borderColor: colors.outline },
 });

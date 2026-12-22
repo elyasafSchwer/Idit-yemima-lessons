@@ -3,7 +3,7 @@ import { Image, Linking, Text as NativeText, StyleSheet, View } from 'react-nati
 import { Button, HelperText, Text } from 'react-native-paper';
 import Field from '@/components/Field';
 import { Divider, PAGE_WIDTH } from '@/components/Decor';
-import { colors, fonts, TEACHER_NAME, WHATSAPP_URL } from '@/lib/theme';
+import { colors, fonts, PLAY_STORE_URL, TEACHER_NAME, WHATSAPP_URL } from '@/lib/theme';
 
 // The public sections of Idit's site (yemima-conscious-path), shown under the
 // sign-in card on web. The texts are hers, copied as they appear there.
@@ -142,6 +142,10 @@ export default function Landing({ wide = false }: { wide?: boolean }) {
 
       <View style={styles.footer}>
         <Text style={styles.footerName}>{TEACHER_NAME}</Text>
+        <Text variant="bodyMedium" style={styles.footerText}>
+          השיעורים זמינים גם באפליקציה לאנדרואיד:{' '}
+          <Text style={styles.link} onPress={() => Linking.openURL(PLAY_STORE_URL)}>Google Play</Text>
+        </Text>
         <Text variant="bodySmall" style={styles.footerText}>© {TEACHER_NAME} · סדנאות ימימה וחשיבה הכרתית</Text>
       </View>
     </View>
