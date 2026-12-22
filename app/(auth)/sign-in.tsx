@@ -53,7 +53,7 @@ export default function SignIn() {
                 <Text style={[styles.title, wide && styles.titleWide, styles.titleAccent]}>שיאיר בתוכך</Text>
               </View>
               <Text variant="bodyLarge" style={[styles.subtitle, wide && styles.subtitleWide]}>
-                השיעורים של {TEACHER_NAME} בדרך הרבנית ימימה אביטל, להקשבה בכל זמן שנוח לך.
+                שיעורים בחשיבה הכרתית – ימימה. {TEACHER_NAME}{'\n'}להקשבה בכל זמן שנוח לך.
               </Text>
             </View>
 
