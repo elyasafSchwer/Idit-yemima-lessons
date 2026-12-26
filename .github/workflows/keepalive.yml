@@ -17,7 +17,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -euo pipefail
-          code=$(curl -sS -o /dev/null -w '%{http_code}' \
+          # --retry-all-errors also retries DNS failures, which failed this job
+          # on the runner six weeks in a row.
+          code=$(curl -sS --retry 5 --retry-all-errors --retry-delay 20 -o /dev/null -w '%{http_code}' \
             "$SUPABASE_URL/rest/v1/lessons?select=id&limit=1" \
             -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY")

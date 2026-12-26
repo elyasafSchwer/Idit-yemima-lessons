@@ -1,9 +1,10 @@
 # IditYemimaLessons
 
-Android app + website for listening to Idit's lessons on the teachings of Rabbanit Yemima Mizrachi.
+Android app + website for listening to Idit's lessons on the teachings of Rabbanit Yemima Avital.
 Expo SDK 56 · expo-router · Supabase · TypeScript.
 
-The Hebrew display name is temporary. See "Renaming" below.
+**Keeping it running:** see [MAINTENANCE.md](MAINTENANCE.md) -- where every piece lives, routine
+tasks, and what to do when something breaks.
 
 The user interface is Hebrew only. Everything else — code, comments, docs, commits — is in English.
 
@@ -52,9 +53,10 @@ npm run typecheck
    ```
    **Without this, nobody can grant access to anyone.**
 
-3. **Weekly ping.** A free Supabase project is paused after a week without activity. The
-   `.github/workflows/keepalive.yml` workflow runs a trivial query. Without it the app will die
-   quietly during a vacation.
+3. **Weekly check.** A free Supabase project is paused after a week without activity.
+   `.github/workflows/health-check.yml` signs in and plays a lesson every Monday, which keeps
+   the project awake and emails the repository owner when playback breaks. Without it the app
+   will die quietly during a vacation.
 
 ## Zscaler — if Gradle fails with `PKIX path building failed`
 
@@ -176,7 +178,7 @@ Not covered on Android: the student role (adb cannot type the Hebrew test userna
 ### Next steps
 1. Deleting a lesson from the manage screen (today only via SQL)
 
-Repository: https://github.com/elyasafSchwer/IditYemimaLessons
+Repository: https://github.com/elyasafSchwer/Idit-yemima-lessons
 
 ### Test data to delete before going live
 - Users: `rutitest` (admin), and students with Hebrew usernames created while testing

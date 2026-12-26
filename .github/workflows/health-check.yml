@@ -1,0 +1,80 @@
+name: health-check
+
+# Once a week, play a lesson the way a student would, and check the website.
+# A failed run makes GitHub email whoever last edited this schedule, which is
+# the only QA the app gets between releases.
+#
+# It also keeps Supabase awake: a free project is paused after a week without
+# activity, and over a quiet holiday the app would stop working.
+#
+# Secrets: SUPABASE_URL, SUPABASE_ANON_KEY, HEALTHCHECK_USERNAME and
+# HEALTHCHECK_PASSWORD (an account with access, today the Play reviewer's).
+# Each run opens one playback session, so that account shows up in the admin
+# listening stats about once a week.
+on:
+  schedule:
+    - cron: '17 4 * * 1'   # Mondays 04:17 UTC
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      ANON: ${{ secrets.SUPABASE_ANON_KEY }}
+      USERNAME: ${{ secrets.HEALTHCHECK_USERNAME }}
+      PASSWORD: ${{ secrets.HEALTHCHECK_PASSWORD }}
+      SITE: https://idityemimalessons.vercel.app
+    steps:
+      - name: Website
+        run: |
+          set -euo pipefail
+          # --retry-all-errors also retries DNS failures, which made the old
+          # keepalive fail on the runner weeks in a row.
+          curl -sS -f --retry 5 --retry-all-errors --retry-delay 20 "$SITE/" -o site.html
+          grep -q 'id="root"' site.html
+          echo "website OK"
+
+      - name: Sign in, list lessons, play one
+        run: |
+          set -euo pipefail
+          c() { curl -sS -f --retry 5 --retry-all-errors --retry-delay 20 "$@"; }
+
+          # Same mapping as lib/username.ts: every UTF-16 code unit as 4 hex digits.
+          EMAIL=$(python3 -c "import sys; print(''.join('%04x' % ord(ch) for ch in sys.argv[1]) + '@users.iditlessons.app')" "$USERNAME")
+
+          TOKEN=$(c -X POST "$SUPABASE_URL/auth/v1/token?grant_type=password" \
+            -H "apikey: $ANON" -H "Content-Type: application/json" \
+            -d "$(jq -n --arg e "$EMAIL" --arg p "$PASSWORD" '{email: $e, password: $p}')" \
+            | jq -r .access_token)
+          [ -n "$TOKEN" ] && [ "$TOKEN" != null ] || { echo "::error::sign-in failed"; exit 1; }
+          echo "sign-in OK"
+
+          TRACKS=$(c "$SUPABASE_URL/rest/v1/tracks?select=id,lessons!inner(status)&status=eq.ready&lessons.status=eq.ready&limit=1" \
+            -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN")
+          TRACK=$(jq -r '.[0].id // empty' <<< "$TRACKS")
+          if [ -z "$TRACK" ]; then
+            echo "::warning::no published recording to play; only sign-in was checked"
+            exit 0
+          fi
+          echo "catalogue OK"
+
+          MANIFEST_URL=$(c -X POST "$SUPABASE_URL/functions/v1/playback-session" \
+            -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d "{\"trackId\":\"$TRACK\"}" | jq -r .manifestUrl)
+          [ -n "$MANIFEST_URL" ] && [ "$MANIFEST_URL" != null ] || { echo "::error::playback-session gave no manifest"; exit 1; }
+
+          c "$MANIFEST_URL" -o index.m3u8
+          head -1 index.m3u8 | grep -q '#EXTM3U' || { echo "::error::manifest is not HLS"; exit 1; }
+          echo "manifest OK"
+
+          KEY_URL=$(grep -o 'URI="[^"]*"' index.m3u8 | head -1 | cut -d'"' -f2)
+          c "$KEY_URL" -o key.bin
+          [ "$(wc -c < key.bin)" -eq 16 ] || { echo "::error::key is not 16 bytes"; exit 1; }
+          echo "key OK"
+
+          SEGMENT_URL=$(grep -v '^#' index.m3u8 | grep . | head -1)
+          c "$SEGMENT_URL" -o seg.ts
+          [ "$(wc -c < seg.ts)" -gt 1000 ] || { echo "::error::first segment is empty"; exit 1; }
+          echo "segment OK -- playback works end to end"
