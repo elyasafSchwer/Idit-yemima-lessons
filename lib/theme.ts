@@ -97,7 +97,7 @@ export const appbarStyle = {
 };
 
 // Shown in the catalogue header and on the lock screen.
-export const APP_NAME = 'שיעורי עידית בתורת ימימה';
+export const APP_NAME = 'שיעורים בחשיבה הכרתית – ימימה';
 export const TEACHER_NAME = 'עידית שילה';
 
 // Lessons are bought outside the app: Idit collects via Bit/Paybox on WhatsApp
