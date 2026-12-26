@@ -20,7 +20,12 @@ import { colors, WHATSAPP_URL } from '@/lib/theme';
 const RATES = ['1', '1.25', '1.5'];
 const PROGRESS_SAVE_INTERVAL_MS = 10_000;
 
-export default function LessonPlayer({ trackId, title }: { trackId: string; title: string }) {
+export default function LessonPlayer({ trackId, title, durationSeconds }: {
+  trackId: string;
+  title: string;
+  /** The length the ingest recorded; shown until the audio element knows it. */
+  durationSeconds?: number | null;
+}) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
   const lastSaved = useRef(0);
@@ -28,7 +33,9 @@ export default function LessonPlayer({ trackId, title }: { trackId: string; titl
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
-  const [duration, setDuration] = useState(0);
+  // The audio element reports no duration until hls.js has loaded media, so a
+  // lesson opened for the first time read 0:00 / 0:00. Start from the stored length.
+  const [duration, setDuration] = useState(durationSeconds ?? 0);
   const [rate, setRate] = useState('1');
   const [error, setError] = useState<'no_access' | 'failed' | null>(null);
 
@@ -80,7 +87,7 @@ export default function LessonPlayer({ trackId, title }: { trackId: string; titl
     const audio = audioRef.current;
     if (!audio) return;
     setPosition(audio.currentTime);
-    setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    if (Number.isFinite(audio.duration) && audio.duration > 0) setDuration(audio.duration);
 
     const now = Date.now();
     if (!audio.paused && now - lastSaved.current > PROGRESS_SAVE_INTERVAL_MS) {

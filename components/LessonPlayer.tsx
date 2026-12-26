@@ -20,7 +20,12 @@ import { APP_NAME, colors } from '@/lib/theme';
 const RATES = ['1', '1.25', '1.5'];
 const PROGRESS_SAVE_INTERVAL_MS = 10_000;
 
-export default function LessonPlayer({ trackId, title }: { trackId: string; title: string }) {
+export default function LessonPlayer({ trackId, title, durationSeconds }: {
+  trackId: string;
+  title: string;
+  /** The length the ingest recorded; shown until the player learns it itself. */
+  durationSeconds?: number | null;
+}) {
   const [manifestUrl, setManifestUrl] = useState<string | null>(null);
   const [resumeAt, setResumeAt] = useState(0);
   const [error, setError] = useState<'no_access' | 'failed' | null>(null);
@@ -134,7 +139,9 @@ export default function LessonPlayer({ trackId, title }: { trackId: string; titl
     );
   }
 
-  const duration = status.duration ?? 0;
+  // The HLS player reports 0 until playback has started, so a lesson opened
+  // for the first time read 0:00 / 0:00. Fall back on the stored length.
+  const duration = status.duration || durationSeconds || 0;
   const position = scrubbing ?? seekingTo ?? status.currentTime ?? 0;
 
   const seek = (to: number) => {

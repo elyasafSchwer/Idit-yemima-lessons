@@ -98,7 +98,7 @@ export default function LessonDetail() {
         </View>
 
         {track
-          ? <LessonPlayer trackId={track.id} title={lesson.title} />
+          ? <LessonPlayer trackId={track.id} title={lesson.title} durationSeconds={track.duration_seconds} />
           : <Text style={styles.empty}>עדיין אין הקלטה זמינה.</Text>}
       </ScrollView>
     </View>
